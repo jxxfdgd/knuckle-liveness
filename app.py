@@ -1,3 +1,4 @@
+import io
 from pathlib import Path
 import albumentations as A
 import numpy as np
@@ -44,21 +45,37 @@ def load_model():
 
 model = load_model()
 
+
+def open_rgb(image_bytes: bytes) -> Image.Image:
+    return Image.open(io.BytesIO(image_bytes)).convert("RGB")
+
+
+@st.cache_data(max_entries=500, show_spinner=False)   # same image again (e.g. after moving the slider) -> no model re-run
+def score(image_bytes: bytes) -> float:
+    x = test_tf(image=np.array(open_rgb(image_bytes)))["image"].unsqueeze(0).to(DEVICE)
+    with torch.no_grad():
+        return model(x).softmax(1)[0, 1].item()
+
 st.title("Knuckle liveness")
 threshold = st.slider("Threshold: P(real) at or above this = real", 0.0, 1.0, 0.5, 0.01)
 
 camera = st.camera_input("Take a photo")
-upload = st.file_uploader("...or upload an image", type=["png", "jpg", "jpeg"])
-photo = camera or upload
+uploads = st.file_uploader("...or upload images", type=["png", "jpg", "jpeg"], accept_multiple_files=True)
+photos = ([camera] if camera else []) + uploads
 
-if photo:
-    img = Image.open(photo).convert("RGB")
-    x = test_tf(image=np.array(img))["image"].unsqueeze(0).to(DEVICE)
-    with torch.no_grad():
-        p_real = model(x).softmax(1)[0, 1].item()
+if photos:
+    with st.spinner(f"Scoring {len(photos)} image(s)..."):
+        scores = [score(photo.getvalue()) for photo in photos]
 
-    if p_real >= threshold:
-        st.success(f"REAL   P(real) = {p_real:.3f}")
-    else:
-        st.error(f"ATTACK   P(real) = {p_real:.3f}")
-    st.image(img)
+    n_real = sum(p_real >= threshold for p_real in scores)
+    st.write(f"**{n_real} real, {len(photos) - n_real} attack** out of {len(photos)}")
+
+    COLS = 3
+    for start in range(0, len(photos), COLS):            # one row of cards at a time, so rows line up
+        for col, photo, p_real in zip(st.columns(COLS), photos[start:start + COLS], scores[start:start + COLS]):
+            with col.container(border=True):
+                if p_real >= threshold:
+                    st.success(f"REAL   P(real) = {p_real:.3f}")
+                else:
+                    st.error(f"ATTACK   P(real) = {p_real:.3f}")
+                st.image(open_rgb(photo.getvalue()), caption=photo.name)
