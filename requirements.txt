@@ -1,0 +1,13 @@
+# Linux (Streamlit Cloud): CPU-only PyTorch. The default Linux torch pulls ~3 GB of CUDA libraries.
+--find-links https://download.pytorch.org/whl/cpu/torch/
+--find-links https://download.pytorch.org/whl/cpu/torchvision/
+torch==2.13.0+cpu ; sys_platform == "linux"
+torchvision==0.28.0+cpu ; sys_platform == "linux"
+# Windows (your PC): keep whatever torch you already have installed
+torch ; sys_platform != "linux"
+torchvision ; sys_platform != "linux"
+streamlit==1.60.0
+peft==0.21.3
+albumentations==2.0.8
+pillow
+numpy

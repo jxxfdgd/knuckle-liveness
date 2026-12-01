@@ -1,0 +1,5 @@
+# local-only files, not needed by the deployed app
+diag.py
+dino_lora_baseline.pt
+__pycache__/
+.venv/
