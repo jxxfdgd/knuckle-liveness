@@ -1,3 +1,4 @@
+import base64
 import io
 from pathlib import Path
 import albumentations as A
@@ -50,6 +51,15 @@ def open_rgb(image_bytes: bytes) -> Image.Image:
     return Image.open(io.BytesIO(image_bytes)).convert("RGB")
 
 
+def inline_preview(img: Image.Image, max_side: int = 640) -> str:
+    """Small JPEG as a data: URL. It travels with the page, so the browser needs no separate image request."""
+    img = img.copy()
+    img.thumbnail((max_side, max_side))
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG", quality=85)
+    return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
 @st.cache_data(max_entries=500, show_spinner=False)   # same image again (e.g. after moving the slider) -> no model re-run
 def score(image_bytes: bytes) -> float:
     x = test_tf(image=np.array(open_rgb(image_bytes)))["image"].unsqueeze(0).to(DEVICE)
@@ -78,4 +88,4 @@ if photos:
                     st.success(f"REAL   P(real) = {p_real:.3f}")
                 else:
                     st.error(f"ATTACK   P(real) = {p_real:.3f}")
-                st.image(open_rgb(photo.getvalue()), caption=photo.name)
+                st.image(inline_preview(open_rgb(photo.getvalue())), caption=photo.name)
