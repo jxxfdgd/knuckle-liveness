@@ -11,7 +11,7 @@ from albumentations.pytorch import ToTensorV2
 from peft import LoraConfig, inject_adapter_in_model
 from PIL import Image
 
-WEIGHTS = Path(__file__).parent / "dino_lora.pt"   # LoRA + head saved by the notebook (step 6)
+WEIGHTS = Path(__file__).parent / "tpo_dinov2_final"   # LoRA + head saved by the notebook (step 6)
 IMG_SIZE = 448
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
