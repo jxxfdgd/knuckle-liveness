@@ -7,7 +7,9 @@ torchvision==0.28.0+cpu ; sys_platform == "linux"
 torch ; sys_platform != "linux"
 torchvision ; sys_platform != "linux"
 streamlit==1.60.0
-peft==0.21.3
+timm>=1.0.20
 albumentations==2.0.8
+# headless: the regular opencv-python needs libGL, which Streamlit Cloud does not have
+opencv-python-headless
 pillow
 numpy
