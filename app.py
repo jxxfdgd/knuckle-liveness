@@ -95,7 +95,7 @@ for col, name in zip(st.columns(max(len(chosen), 1)), chosen):
     thresholds[name] = col.number_input(f"{name}: P(real) at or above this = real", 0.0, 1.0,
                                         MODELS[name]["threshold"], 0.001, format="%.4f")
 
-camera = st.camera_input("Take a photo")
+camera = st.camera_input("Take a photo", resolution="1080p")
 uploads = st.file_uploader("...or upload images", type=["png", "jpg", "jpeg"], accept_multiple_files=True)
 photos = ([camera] if camera else []) + uploads
 
